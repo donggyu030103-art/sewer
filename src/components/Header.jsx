@@ -23,8 +23,8 @@ export default function Header({ searchQuery, onSearch, statusFilter, onFilter, 
             <ShieldCheck className="text-accent-400" size={18} />
           </div>
           <div className="leading-tight">
-            <div className="text-[13px] font-semibold tracking-wide text-white">하단동 AI 스마트 하수관로 관제 시스템</div>
-            <div className="text-[11px] text-white/40">Sewer Network Digital Twin · 부산 사하구 하단동</div>
+            <div className="text-[13px] font-semibold tracking-wide text-white">사상~하단선 1공구 AI 스마트 하수관로 관제 시스템</div>
+            <div className="text-[11px] text-white/40">Sewer Network Digital Twin · 부산 사상구 새벽로 (사상역~민창철강)</div>
           </div>
         </div>
 
@@ -33,7 +33,7 @@ export default function Header({ searchQuery, onSearch, statusFilter, onFilter, 
           <input
             value={searchQuery}
             onChange={(e) => onSearch(e.target.value)}
-            placeholder="관로 ID 또는 도로명 검색 (예: HD-018, 하단로)"
+            placeholder="관로 ID 또는 도로명 검색 (예: SH-002, 새벽로)"
             className="w-full bg-navy-800/70 border border-white/10 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-white/30 outline-none focus:border-accent-400/60 transition-colors"
           />
         </div>

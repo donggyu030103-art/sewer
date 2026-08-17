@@ -1,5 +1,5 @@
-// 하단동 AI 스마트 하수관로 관리 시스템 — 데모용 가상 데이터
-// 실제 GPS 좌표가 아닌, 하단동을 모티브로 한 SVG 개념도 좌표계(viewBox 0 0 1000 640)를 사용한다.
+// 사상~하단선(부산 도시철도 5호선) 1공구 AI 스마트 하수관로 관제 시스템 — 데모용 가상 데이터
+// 실제 GPS 좌표가 아닌, 사상역~민창철강(새벽시장역 인근) 구간, 새벽로를 모티브로 한 SVG 개념도 좌표계(viewBox 0 0 1000 640)를 사용한다.
 
 export const MAP_VIEWBOX = { w: 1000, h: 640 }
 
@@ -23,7 +23,8 @@ export const ISSUE_META = {
   sensor: { label: '센서 이상', color: '#94a3b8', icon: 'sensor' },
 }
 
-// ---- 배경 지형 (강 / 도로망 / 街廓) ----------------------------------------
+// ---- 배경 지형 (낙동강 / 도로망 / 街廓) ----------------------------------------
+// 사상구는 서쪽으로 낙동강과 접해 있어 서쪽 경계에 강 배경을 유지한다.
 
 export const riverPolygon = [
   { x: 0, y: 0 }, { x: 150, y: 0 }, { x: 128, y: 42 }, { x: 152, y: 90 }, { x: 122, y: 132 },
@@ -32,12 +33,12 @@ export const riverPolygon = [
   { x: 100, y: 550 }, { x: 128, y: 596 }, { x: 132, y: 640 }, { x: 0, y: 640 },
 ]
 
-// 간선(주도로) — 관로 대부분이 이 축을 따라 매설된다
-const MAJOR_V = [220, 380, 520, 680, 820]
-const MAJOR_H = [100, 220, 340, 460, 560]
-// 이면도로(보조 가로망) — 街廓을 세분해 실제 도시 조직에 가깝게 표현
-const MINOR_V = [300, 450, 600, 750, 900]
-const MINOR_H = [160, 280, 400, 520]
+// 간선(주도로) — 1공구 구간의 중심축인 새벽로(南北)와, 이를 가로지르는 주요 교차로
+const MAJOR_V = [500] // 새벽로 — 사상역~민창철강 구간의 중심 축, 관로 대부분이 이 아래 매설된다
+const MAJOR_H = [140, 260, 380, 500] // 사상교차로 / 가야대로 / 사상로 / 학장로 교차부
+// 이면도로(보조 가로망) — 학장동 일대 街廓을 세분해 실제 도시 조직에 가깝게 표현
+const MINOR_V = [340, 420, 580, 660]
+const MINOR_H = [200, 320, 440]
 // 외곽 경계도로
 const EDGE_V = [175, 950]
 const EDGE_H = [60, 600]
@@ -67,7 +68,7 @@ for (let i = 0; i < ALL_V.length - 1; i++) {
     const seed = (i * 7 + j * 13) % 11
     cityBlocks.push({
       id: `blk-${i}-${j}`, x, y, w, h,
-      density: seed % 3, // 0: 저밀도(공터/저층) 1: 중밀도 2: 고밀도(건물군)
+      density: seed % 3, // 0: 저밀도(공터/저층) 1: 중밀도 2: 고밀도(건물군·공장)
       buildings: seed % 3 === 0 ? [] : buildLots(x, y, w, h, seed),
     })
   }
@@ -91,72 +92,54 @@ function buildLots(x, y, w, h, seed) {
 }
 
 export const roadLabels = [
-  { text: '낙동대로', x: 220, y: 46 },
-  { text: '하단로', x: 480, y: 88 },
-  { text: '을숙도로', x: 480, y: 208 },
-  { text: '신평로', x: 480, y: 328 },
-  { text: '괴정로', x: 552, y: 96 },
-  { text: '승학로', x: 712, y: 96 },
-  { text: '강변순환로', x: 200, y: 500 },
+  { text: '새벽로', x: 508, y: 190 },
+  { text: '새벽로', x: 508, y: 440 },
+  { text: '가야대로', x: 350, y: 254 },
+  { text: '사상로', x: 350, y: 374 },
+  { text: '학장로', x: 350, y: 494 },
+  { text: '사상공업지역', x: 760, y: 320 },
 ]
 
 export const landmarks = [
-  { name: '하단역', x: 230, y: 232 },
-  { name: '하단오거리', x: 388, y: 348 },
-  { name: '을숙도', x: 68, y: 460 },
-  { name: '하단2동 주민센터', x: 610, y: 244 },
-  { name: '하단하수처리장', x: 150, y: 592 },
+  { name: '사상역', x: 462, y: 82 },
+  { name: '사상교차로', x: 500, y: 142 },
+  { name: '새벽시장', x: 452, y: 486 },
+  { name: '새벽시장역', x: 500, y: 505 },
+  { name: '민창철강', x: 566, y: 556 },
 ]
 
 // ---- 관로 기초 정의 --------------------------------------------------------
 // path: 관로가 지나는 도로 구간의 폴리라인 좌표
+// 사상~하단선(도시철도 5호선) 1공구 : 사상역 ~ 민창철강(새벽시장역 인근), 새벽로 약 1.5km 구간
 
 const BASE_PIPES = [
-  { id: 'HD-001', road: '낙동대로 1구간', path: [{ x: 220, y: 100 }, { x: 220, y: 220 }], diameterMm: 600, material: 'PVC', installYear: 2009, status: 'normal', riskScore: 14, issue: null },
-  { id: 'HD-002', road: '낙동대로 2구간', path: [{ x: 220, y: 220 }, { x: 220, y: 340 }], diameterMm: 600, material: 'PVC', installYear: 2009, status: 'normal', riskScore: 19, issue: null },
-  { id: 'HD-003', road: '낙동대로 3구간', path: [{ x: 220, y: 340 }, { x: 220, y: 460 }], diameterMm: 900, material: '흄관', installYear: 1994, status: 'warning', riskScore: 46, issue: 'subsidence' },
-  { id: 'HD-004', road: '낙동대로 4구간', path: [{ x: 220, y: 460 }, { x: 220, y: 560 }], diameterMm: 600, material: 'PVC', installYear: 2011, status: 'normal', riskScore: 16, issue: null },
-  { id: 'HD-005', road: '하단로 1구간', path: [{ x: 220, y: 100 }, { x: 380, y: 100 }], diameterMm: 500, material: 'PVC', installYear: 2013, status: 'normal', riskScore: 11, issue: null },
-  { id: 'HD-006', road: '하단로 2구간', path: [{ x: 380, y: 100 }, { x: 520, y: 100 }], diameterMm: 800, material: '흄관', installYear: 1992, status: 'warning', riskScore: 53, issue: 'crack' },
-  { id: 'HD-007', road: '하단로 3구간', path: [{ x: 520, y: 100 }, { x: 680, y: 100 }], diameterMm: 500, material: 'PVC', installYear: 2015, status: 'normal', riskScore: 21, issue: null },
-  { id: 'HD-008', road: '을숙도로 1구간', path: [{ x: 220, y: 220 }, { x: 380, y: 220 }], diameterMm: 600, material: 'PVC', installYear: 2008, status: 'normal', riskScore: 24, issue: null },
-  { id: 'HD-009', road: '을숙도로 2구간', path: [{ x: 380, y: 220 }, { x: 520, y: 220 }], diameterMm: 1350, material: '철근콘크리트', installYear: 1988, status: 'danger', riskScore: 66, issue: 'leak' },
-  { id: 'HD-010', road: '을숙도로 3구간', path: [{ x: 520, y: 220 }, { x: 680, y: 220 }], diameterMm: 600, material: 'PVC', installYear: 2016, status: 'normal', riskScore: 9, issue: null },
-  { id: 'HD-011', road: '신평로 1구간', path: [{ x: 220, y: 340 }, { x: 380, y: 340 }], diameterMm: 700, material: 'PVC', installYear: 2005, status: 'normal', riskScore: 31, issue: null },
-  { id: 'HD-018', road: '하단로 지하횡단 구간', path: [{ x: 380, y: 340 }, { x: 520, y: 340 }], diameterMm: 1800, material: '철근콘크리트', installYear: 1985, status: 'danger', riskScore: 78, issue: 'crack' },
-  { id: 'HD-012', road: '신평로 2구간', path: [{ x: 520, y: 340 }, { x: 680, y: 340 }], diameterMm: 700, material: 'PVC', installYear: 2006, status: 'normal', riskScore: 27, issue: null },
-  { id: 'HD-013', road: '괴정로 1구간', path: [{ x: 520, y: 100 }, { x: 520, y: 220 }], diameterMm: 800, material: '흄관', installYear: 1997, status: 'warning', riskScore: 48, issue: 'sensor' },
-  { id: 'HD-014', road: '하단중앙로', path: [{ x: 380, y: 100 }, { x: 380, y: 220 }, { x: 380, y: 340 }], diameterMm: 600, material: 'PVC', installYear: 2010, status: 'normal', riskScore: 33, issue: null },
-  { id: 'HD-015', road: '승학로 1구간', path: [{ x: 680, y: 100 }, { x: 680, y: 220 }], diameterMm: 600, material: 'PVC', installYear: 2012, status: 'normal', riskScore: 19, issue: null },
-  { id: 'HD-016', road: '하단로 4구간', path: [{ x: 220, y: 460 }, { x: 380, y: 460 }], diameterMm: 600, material: 'PVC', installYear: 2007, status: 'normal', riskScore: 27, issue: null },
-  { id: 'HD-017', road: '하단로 5구간', path: [{ x: 380, y: 460 }, { x: 520, y: 460 }], diameterMm: 900, material: '흄관', installYear: 1993, status: 'warning', riskScore: 55, issue: 'leak' },
-  { id: 'HD-019', road: '승학로 2구간', path: [{ x: 680, y: 340 }, { x: 680, y: 460 }], diameterMm: 1200, material: '철근콘크리트', installYear: 1991, status: 'danger', riskScore: 71, issue: 'flow' },
-  { id: 'HD-020', road: '하단로 6구간', path: [{ x: 520, y: 460 }, { x: 680, y: 460 }], diameterMm: 600, material: 'PVC', installYear: 2014, status: 'normal', riskScore: 24, issue: null },
+  { id: 'SH-001', road: '새벽로 1구간 (사상역앞)', path: [{ x: 500, y: 90 }, { x: 500, y: 140 }], diameterMm: 500, material: 'PVC', installYear: 2013, status: 'normal', riskScore: 11, issue: null },
+  // 사상교차로 인근 — 실제 공사 중 진흙 지반으로 인한 지반침하가 반복 보고된 구간
+  { id: 'SH-002', road: '새벽로 2구간 (사상교차로)', path: [{ x: 500, y: 140 }, { x: 500, y: 260 }], diameterMm: 1800, material: '철근콘크리트', installYear: 1985, status: 'danger', riskScore: 78, issue: 'crack' },
+  { id: 'SH-003', road: '새벽로 3구간 (진흙지반 구간)', path: [{ x: 500, y: 260 }, { x: 500, y: 380 }], diameterMm: 900, material: '흄관', installYear: 1994, status: 'warning', riskScore: 52, issue: 'subsidence' },
+  { id: 'SH-004', road: '새벽로 4구간', path: [{ x: 500, y: 380 }, { x: 500, y: 500 }], diameterMm: 700, material: 'PVC', installYear: 2006, status: 'normal', riskScore: 27, issue: null },
+  { id: 'SH-005', road: '새벽로 5구간 (새벽시장앞)', path: [{ x: 500, y: 500 }, { x: 500, y: 560 }], diameterMm: 600, material: 'PVC', installYear: 2010, status: 'warning', riskScore: 44, issue: 'leak' },
 
-  // 간선 차집관로(트렁크 라인) — 강변을 따라 하단하수처리장으로 이어지는 대구경 본선
-  { id: 'HD-000', road: '하단 간선 차집관로 (강변순환로)', path: [
-    { x: 190, y: 70 }, { x: 168, y: 110 }, { x: 192, y: 150 }, { x: 172, y: 190 }, { x: 158, y: 230 },
-    { x: 185, y: 270 }, { x: 190, y: 310 }, { x: 160, y: 350 }, { x: 148, y: 390 }, { x: 176, y: 430 },
-    { x: 180, y: 470 }, { x: 152, y: 510 }, { x: 140, y: 550 }, { x: 152, y: 592 },
+  { id: 'SH-006', road: '가야대로 서측 구간', path: [{ x: 340, y: 260 }, { x: 500, y: 260 }], diameterMm: 600, material: 'PVC', installYear: 2008, status: 'normal', riskScore: 24, issue: null },
+  { id: 'SH-007', road: '가야대로 동측 구간', path: [{ x: 500, y: 260 }, { x: 660, y: 260 }], diameterMm: 1350, material: '철근콘크리트', installYear: 1988, status: 'danger', riskScore: 66, issue: 'leak' },
+  { id: 'SH-008', road: '사상로 서측 구간', path: [{ x: 340, y: 380 }, { x: 500, y: 380 }], diameterMm: 800, material: '흄관', installYear: 1997, status: 'warning', riskScore: 48, issue: 'sensor' },
+  { id: 'SH-009', road: '사상로 동측 구간', path: [{ x: 500, y: 380 }, { x: 660, y: 380 }], diameterMm: 600, material: 'PVC', installYear: 2016, status: 'normal', riskScore: 9, issue: null },
+  { id: 'SH-010', road: '학장로 서측 구간', path: [{ x: 340, y: 500 }, { x: 500, y: 500 }], diameterMm: 700, material: 'PVC', installYear: 2005, status: 'normal', riskScore: 31, issue: null },
+  { id: 'SH-011', road: '학장로 동측 구간 (민창철강 방면)', path: [{ x: 500, y: 500 }, { x: 660, y: 500 }], diameterMm: 1200, material: '철근콘크리트', installYear: 1991, status: 'danger', riskScore: 71, issue: 'flow' },
+
+  { id: 'SH-012', road: '이면도로 서측 1구간', path: [{ x: 340, y: 140 }, { x: 340, y: 260 }], diameterMm: 400, material: 'PVC', installYear: 2015, status: 'normal', riskScore: 13, issue: null },
+  { id: 'SH-013', road: '이면도로 서측 2구간', path: [{ x: 340, y: 260 }, { x: 340, y: 380 }], diameterMm: 400, material: 'PVC', installYear: 2015, status: 'normal', riskScore: 17, issue: null },
+  { id: 'SH-014', road: '이면도로 동측 1구간', path: [{ x: 660, y: 140 }, { x: 660, y: 260 }], diameterMm: 400, material: 'PVC', installYear: 2017, status: 'normal', riskScore: 12, issue: null },
+  { id: 'SH-015', road: '이면도로 동측 2구간', path: [{ x: 660, y: 260 }, { x: 660, y: 380 }], diameterMm: 450, material: 'PVC', installYear: 1999, status: 'warning', riskScore: 44, issue: 'sensor' },
+
+  { id: 'SH-016', road: '새벽시장역 인접 지선', path: [{ x: 420, y: 440 }, { x: 420, y: 500 }], diameterMm: 450, material: 'PVC', installYear: 2012, status: 'normal', riskScore: 20, issue: null },
+  { id: 'SH-017', road: '민창철강 인입관', path: [{ x: 560, y: 500 }, { x: 560, y: 555 }], diameterMm: 500, material: 'PVC', installYear: 2013, status: 'warning', riskScore: 41, issue: 'crack' },
+
+  // 새벽로 지하 공동구 병행 차집관로 — 5호선 터널과 나란히 매설된 대구경 본선
+  { id: 'SH-000', road: '새벽로 지하 공동구 병행 차집관로 (사상역~민창철강)', path: [
+    { x: 500, y: 90 }, { x: 494, y: 150 }, { x: 508, y: 220 }, { x: 496, y: 290 }, { x: 512, y: 350 },
+    { x: 500, y: 420 }, { x: 520, y: 480 }, { x: 540, y: 530 }, { x: 560, y: 560 },
   ], diameterMm: 2400, material: '철근콘크리트', installYear: 1990, status: 'normal', riskScore: 32, issue: null },
-
-  // 이면도로 보조 관로 — 세부 가로망을 따라가는 지선
-  { id: 'HD-021', road: '하단2로 1구간', path: [{ x: 300, y: 100 }, { x: 300, y: 220 }], diameterMm: 400, material: 'PVC', installYear: 2015, status: 'normal', riskScore: 13, issue: null },
-  { id: 'HD-022', road: '하단2로 2구간', path: [{ x: 300, y: 220 }, { x: 300, y: 340 }], diameterMm: 400, material: 'PVC', installYear: 2015, status: 'normal', riskScore: 17, issue: null },
-  { id: 'HD-023', road: '승학3로', path: [{ x: 600, y: 100 }, { x: 600, y: 220 }], diameterMm: 400, material: 'PVC', installYear: 2017, status: 'normal', riskScore: 12, issue: null },
-  { id: 'HD-024', road: '하단중앙2로', path: [{ x: 220, y: 160 }, { x: 380, y: 160 }], diameterMm: 450, material: 'PVC', installYear: 2011, status: 'normal', riskScore: 22, issue: null },
-  { id: 'HD-025', road: '을숙도2로', path: [{ x: 380, y: 280 }, { x: 520, y: 280 }], diameterMm: 450, material: 'PVC', installYear: 1999, status: 'warning', riskScore: 44, issue: 'sensor' },
-  { id: 'HD-026', road: '신평2로', path: [{ x: 520, y: 400 }, { x: 680, y: 400 }], diameterMm: 450, material: 'PVC', installYear: 2013, status: 'normal', riskScore: 20, issue: null },
-  { id: 'HD-027', road: '승학중로', path: [{ x: 750, y: 340 }, { x: 750, y: 460 }], diameterMm: 400, material: 'PVC', installYear: 2016, status: 'normal', riskScore: 15, issue: null },
-  { id: 'HD-028', road: '하단로 7구간', path: [{ x: 220, y: 520 }, { x: 380, y: 520 }], diameterMm: 450, material: 'PVC', installYear: 2009, status: 'normal', riskScore: 26, issue: null },
-  { id: 'HD-029', road: '신평3로', path: [{ x: 450, y: 460 }, { x: 450, y: 560 }], diameterMm: 400, material: 'PVC', installYear: 2012, status: 'normal', riskScore: 18, issue: null },
-
-  // 간선-지선 연결관 — 낙동대로 축 관로를 강변 차집관로 본선에 연결하는 연결관
-  { id: 'HD-031', road: 'HD-001 연결관', path: [{ x: 220, y: 100 }, { x: 190, y: 70 }], diameterMm: 500, material: 'PVC', installYear: 2009, status: 'normal', riskScore: 14, issue: null },
-  { id: 'HD-032', road: 'HD-002 연결관', path: [{ x: 220, y: 220 }, { x: 158, y: 230 }], diameterMm: 500, material: 'PVC', installYear: 2009, status: 'normal', riskScore: 19, issue: null },
-  { id: 'HD-033', road: 'HD-003 연결관', path: [{ x: 220, y: 340 }, { x: 160, y: 350 }], diameterMm: 700, material: '흄관', installYear: 1994, status: 'warning', riskScore: 41, issue: null },
-  { id: 'HD-034', road: 'HD-004 연결관', path: [{ x: 220, y: 460 }, { x: 180, y: 470 }], diameterMm: 500, material: 'PVC', installYear: 2011, status: 'normal', riskScore: 16, issue: null },
-  { id: 'HD-035', road: '하단하수처리장 유입관', path: [{ x: 220, y: 560 }, { x: 152, y: 592 }], diameterMm: 600, material: '철근콘크리트', installYear: 2011, status: 'normal', riskScore: 21, issue: null },
 ]
 
 // ---- 유틸리티 ---------------------------------------------------------------
@@ -225,7 +208,7 @@ function buildInspectionImage(pipe) {
   if (!pipe.issue) return { crackDetected: false, confidence: null, bbox: null }
   const seed = pipe.riskScore % 6
   const crackDetected = pipe.issue === 'crack'
-  const confidence = pipe.id === 'HD-018'
+  const confidence = pipe.id === 'SH-002'
     ? 97
     : crackDetected
       ? clip(86 + seed, 80, 99)
@@ -247,7 +230,7 @@ const RECOMMENDATION_TEXT = {
     crack: '2주 이내 추가 정밀점검을 권고하며 균열 진행 여부를 추적 관찰하십시오.',
     leak: '유량 손실 구간에 대한 보완 점검과 인근 구간 연계 모니터링을 강화하십시오.',
     flow: '유량 패턴을 지속 모니터링하고 이상 지속 시 정밀점검으로 전환하십시오.',
-    subsidence: '지표 침하 징후를 정기 순찰로 추적 관찰하십시오.',
+    subsidence: '진흙 지반 특성상 지표 침하 징후를 정기 순찰로 추적 관찰하십시오.',
     sensor: '센서 오차 범위를 재확인하고 보정 일정을 앞당기십시오.',
     default: '정기 점검 주기를 단축하여 관찰을 강화하십시오.',
   },
@@ -271,8 +254,8 @@ function buildAiSummary(pipe, factors) {
 function buildInspectionHistory(pipe) {
   const seedBase = pipe.riskScore
   const history = [
-    { date: '25.02.18', type: '정기점검', inspector: '부산환경공단 하단반', result: '이상 없음', note: '육안 점검 및 CCTV 촬영 완료' },
-    { date: '25.08.09', type: '정기점검', inspector: '부산환경공단 하단반', result: pipe.status === 'normal' ? '이상 없음' : '경미한 이상 소견', note: pipe.status === 'normal' ? '특이사항 없음' : '균열/유량 패턴 추적 관찰 필요' },
+    { date: '25.02.18', type: '정기점검', inspector: '부산환경공단 사상반', result: '이상 없음', note: '육안 점검 및 CCTV 촬영 완료' },
+    { date: '25.08.09', type: '정기점검', inspector: '부산환경공단 사상반', result: pipe.status === 'normal' ? '이상 없음' : '경미한 이상 소견', note: pipe.status === 'normal' ? '특이사항 없음' : '균열/유량 패턴 추적 관찰 필요' },
   ]
   if (pipe.status !== 'normal') {
     history.push({
@@ -293,7 +276,7 @@ export const pipes = BASE_PIPES.map((base) => {
   const riskHistory = buildRiskHistory(base.riskScore, base.status, seed)
   const riskForecast = buildRiskForecast(base.riskScore, base.status, seed)
   const riskFactors = buildRiskFactors(base)
-  const sensors = base.id === 'HD-018'
+  const sensors = base.id === 'SH-002'
     ? { level: 2.3, flow: 4.76, pressure: 184, vibration: 6.8 }
     : buildSensors(base)
   const inspectionImage = buildInspectionImage(base)
@@ -306,8 +289,8 @@ export const pipes = BASE_PIPES.map((base) => {
         : clip(base.riskScore - 6, 3, 40)
   const lastPt = base.path[base.path.length - 1]
   const firstPt = base.path[0]
-  const midPoint = base.path.length === 3
-    ? base.path[1]
+  const midPoint = base.path.length > 2
+    ? base.path[Math.floor(base.path.length / 2)]
     : { x: (firstPt.x + lastPt.x) / 2, y: (firstPt.y + lastPt.y) / 2 }
 
   return {
@@ -320,8 +303,8 @@ export const pipes = BASE_PIPES.map((base) => {
     inspectionImage,
     subsidenceRisk,
     recommendation: buildRecommendation(base),
-    aiSummary: base.id === 'HD-018'
-      ? '최근 4주간 균열 신뢰도 97%로 지속 감지되었고, 진동값이 평균 대비 약 32% 증가했습니다. 인근 지반침하 위험도 함께 상승 중이므로 24시간 이내 현장 정밀점검을 권고합니다.'
+    aiSummary: base.id === 'SH-002'
+      ? '최근 4주간 균열 신뢰도 97%로 지속 감지되었고, 진동값이 평균 대비 약 32% 증가했습니다. 사상교차로 인근은 진흙 지반 특성상 지반침하 위험도 함께 상승 중이므로 24시간 이내 현장 정밀점검을 권고합니다.'
       : buildAiSummary(base, riskFactors),
     inspectionHistory: buildInspectionHistory(base),
     issueAt: base.issue ? midPoint : null,
@@ -342,13 +325,13 @@ export const subsidenceHeatPoints = pipes
 // ---- 실시간 알림 ------------------------------------------------------------
 
 export const alerts = [
-  { id: 'AL-01', time: '08:41', pipeId: 'HD-018', severity: 'danger', message: 'HD-018 균열 신뢰도 97% — 현장 정밀점검 필요' },
-  { id: 'AL-02', time: '07:58', pipeId: 'HD-019', severity: 'danger', message: 'HD-019 유량 이상 패턴 감지 (평균 대비 +41%)' },
-  { id: 'AL-03', time: '07:20', pipeId: 'HD-009', severity: 'danger', message: 'HD-009 구간 누수 의심, 유량 손실 지속' },
-  { id: 'AL-04', time: '06:47', pipeId: 'HD-017', severity: 'warning', message: 'HD-017 소규모 누수 징후, 추적 관찰 등록' },
-  { id: 'AL-05', time: '05:55', pipeId: 'HD-013', severity: 'warning', message: 'HD-013 센서 신호 불안정, 재보정 대기' },
-  { id: 'AL-06', time: '05:12', pipeId: 'HD-006', severity: 'warning', message: 'HD-006 균열 의심 구간 AI 재검토 완료' },
-  { id: 'AL-07', time: '04:30', pipeId: 'HD-003', severity: 'warning', message: 'HD-003 인근 지표침하 0.4mm 변위 감지' },
+  { id: 'AL-01', time: '08:41', pipeId: 'SH-002', severity: 'danger', message: 'SH-002 (사상교차로) 균열 신뢰도 97% — 현장 정밀점검 필요' },
+  { id: 'AL-02', time: '07:58', pipeId: 'SH-011', severity: 'danger', message: 'SH-011 학장로 동측(민창철강 방면) 유량 이상 패턴 감지 (평균 대비 +41%)' },
+  { id: 'AL-03', time: '07:20', pipeId: 'SH-007', severity: 'danger', message: 'SH-007 가야대로 동측 구간 누수 의심, 유량 손실 지속' },
+  { id: 'AL-04', time: '06:47', pipeId: 'SH-005', severity: 'warning', message: 'SH-005 새벽로 5구간(새벽시장앞) 소규모 누수 징후, 추적 관찰 등록' },
+  { id: 'AL-05', time: '05:55', pipeId: 'SH-008', severity: 'warning', message: 'SH-008 사상로 서측 구간 센서 신호 불안정, 재보정 대기' },
+  { id: 'AL-06', time: '05:12', pipeId: 'SH-017', severity: 'warning', message: 'SH-017 민창철강 인입관 균열 의심 구간 AI 재검토 완료' },
+  { id: 'AL-07', time: '04:30', pipeId: 'SH-003', severity: 'warning', message: 'SH-003 새벽로 3구간(진흙지반) 인근 지표침하 0.4mm 변위 감지' },
 ]
 
 // ---- KPI ---------------------------------------------------------------

@@ -31,7 +31,7 @@ function EmptyState({ pipes, onSelect }) {
           <Sparkles size={13} /> AI 네트워크 종합 요약
         </div>
         <p className="text-[11.5px] text-white/75 leading-relaxed">
-          현재 하단동 전체 관로 중 <span className="text-status-danger font-semibold">{kpiDanger.length}개소</span>가 위험 등급으로 분류되어 있으며,
+          현재 사상~하단선 1공구 전체 관로 중 <span className="text-status-danger font-semibold">{kpiDanger.length}개소</span>가 위험 등급으로 분류되어 있으며,
           이 중 <span className="text-white font-semibold">{top[0]?.id}</span>의 위험도가 가장 높습니다({top[0]?.riskScore}/100).
           지반침하 연관성이 높은 구간은 지도의 히트맵 레이어에서 확인할 수 있습니다.
         </p>

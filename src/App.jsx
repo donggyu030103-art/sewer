@@ -78,7 +78,7 @@ export default function App() {
         </div>
 
         <footer className="text-center text-[10.5px] text-white/25 pt-2">
-          부울경 캡스톤 디자인 프로젝트 · 하단동 AI 스마트 하수관로 관제 시스템 프로토타입 — 표시된 모든 데이터는 시연용 가상 데이터입니다.
+          부울경 캡스톤 디자인 프로젝트 · 사상~하단선 1공구 AI 스마트 하수관로 관제 시스템 프로토타입 (사상역~민창철강 구간) — 표시된 모든 데이터는 시연용 가상 데이터입니다.
         </footer>
       </main>
     </div>
